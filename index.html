@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Map</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://font s.googleapis.com/css2?family=EB+Garamond:wght@400;500;700&family=Italianno&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css?v=24">
+  <!-- defer: the script runs after the HTML is read, so it can find the elements. -->
+  <!-- icons.js must come first: script.js reads the ICONS it defines. -->
+  <script src="icons.js?v=1" defer></script>
+  <script src="script.js?v=18" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#screen-city">Skip to main contents</a>
+
+  <main id="main" tabindex="-1">
+    <!-- ============ SCREEN 1: start   ============ -->
+    <section id="screen-start" class="screen screen-start" aria-labelledby="start-title">
+      <h1 id="start-title" class="visually-hidden" tabindex="-1">Memory map</h1>
+      <div class="start-inner">
+        <!-- The message sits on top of the picture, so it lives in this wrapper. -->
+        <div class="start-picture">
+          <img class="start-image" src="assets/maps/start-outline.png" alt="Outline of Michigan" width="869" height="1000">
+          <p class="start-message">Welcome to my Michigan memory archieve! I'm drawing my Michigan journey, one place at a time.</p>
+        </div>
+        <button type="button" id="start-button" class="start-button">click to start exploring</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 2: the whole state with its regions ============ -->
+    <section id="screen-state" class="screen screen-state" aria-labelledby="state-title" hidden>
+      <h1 id="state-title" class="state-question" tabindex="-1">
+        Where I visited so far. <br> I hope I can fill all the city name in Michigan someday!
+      </h1>
+      <div class="state-map">
+        <img class="state-image" src="assets/maps/michigan-picker.png" alt="" width="869" height="1000">
+ 
+        <button type="button" class="region" data-city="Dexter" style="left: 59.1%; top: 60.5%;">
+          <span class="region-label">Dexter</span>
+        </button>
+        <button type="button" class="region" data-city="Ann Arbor" style="left: 65.1%; top: 64.3%;">
+          <span class="region-label">Ann Arbor</span>
+        </button>
+        <button type="button" class="region" data-city="Detroit" style="left: 74.3%; top: 67.8%;">
+          <span class="region-label">Detroit</span>
+        </button>
+      </div>
+
+      <button type="button" class="back" data-go="start">Back</button>
+    </section>
+
+     <section id="screen-city" class="screen screen-city" aria-labelledby="city-title" hidden>
+      <div class="city-top">
+        <button type="button" id="back-to-state" class="back">Back to Michigan</button>
+      </div>
+
+      <!-- The title and tabs span the full width, so the map and the card start at the same line. -->
+      <header class="city-header">
+        <h1 id="city-title" class="city-title" tabindex="-1">Ann Arbor</h1>
+
+        <div id="city-tabs" class="city-tabs" role="group" aria-label="Choose a city">
+          <button type="button" data-city="Ann Arbor" aria-pressed="true">Ann Arbor</button>
+          <button type="button" data-city="Detroit" aria-pressed="false">Detroit</button>
+          <button type="button" data-city="Dexter" aria-pressed="false">Dexter</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <!-- Left column: the map -->
+        <section class="map-panel" aria-label="Map">
+          <div id="map" class="map">
+            <img id="map-image" class="map-image" src="assets/maps/ann-arbor-art.png" alt="Map of Ann Arbor" width="1400" height="900">
+          </div>
+        </section>
+
+        <aside class="card-panel">
+          <article id="card" class="card">
+            <img id="card-art" class="card-art" src="" alt="" width="600" height="600" hidden>
+            <p id="card-city" class="card-city"></p>
+            <!-- Only the title is announced when the place changes, not the whole card. -->
+            <h2 id="card-title" class="card-title" aria-live="polite"></h2>
+            <p id="card-text" class="card-text"></p>
+            <div class="visit">
+              <button type="button" id="visit-button" class="visit-button">Hey, I also visited here!</button>
+              <p id="visit-count" class="visit-count" aria-live="polite"></p>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>wanna check more? <a href="https://www.instagram.com/imusumu" target="_blank" rel="noopener noreferrer">@imusumu<span class="visually-hidden"> (leads to Instagram, opens in a new tab)</span></a> connect with me!</p>
+    <p>Built step by step as a learning project.</p>
+  </footer>
+</body>
+</html>

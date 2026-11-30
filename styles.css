@@ -1,0 +1,660 @@
+
+   @font-face {
+    font-family: "Silkscreen";
+    src: url("assets/fonts/Silkscreen-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+  }
+  
+  @font-face {
+    font-family: "EB Garamond";
+    src: url("assets/fonts/EBGaramond-VariableFont_wght.ttf") format("truetype");
+    font-weight: 400 700;
+    font-style: normal;
+  }
+   :root {
+  --bg: #f2ecde;         
+  --paper: #fbf7ee;       /* card and pin background */
+  --ink: #2b3a7a;         /* main text and borders (contrast 9.2 on --bg) */
+  --ink-muted: #4f5672;   /* secondary text (contrast 6.8 on --paper) */
+  --accent: #a33d28;      /* accent text, darker so it passes 4.5:1 */
+  --accent-fill: #c8553d; /* accent fill for decoration and selected pins */
+  --focus: #8c2f1d;       /* keyboard focus ring (contrast 7.2 on --bg) */
+
+  /* Brown "I've been here" button. Change these to try another brown. */
+  --brown: #7a4a2b;           /* button fill */
+  --brown-hover: #8c5a36;     /* fill on hover */
+  --brown-deep: #5a3420;      /* the 3D edge, and the pressed fill */
+  --brown-text: #fbf7ee;      /* text on the button */
+
+  /* Phone pins: change these to restyle the pin. Every pin on the phone map uses them. */
+  --pin-head-size: 22px;            /* diameter of the pin head */
+  --pin-head-height: 34px;          /* how high the head sits above the landmark */
+  --pin-needle-width: 2px;          /* thickness of the needle */
+  --pin-needle-length: 42px;        /* length of the needle (from the ground up to the head) */
+  --pin-head-color: var(--ink);     /* head color (navy) */
+  --pin-head-highlight: #5a6aa8;    /* light spot on the head, gives it a 3D look */
+  --pin-selected-color: var(--accent-fill); /* head color for the selected place */
+  --pin-selected-highlight: #e8775f;
+  --pin-shadow: rgba(43, 58, 122, 0.35);    /* the ground shadow */
+  --pin-lift: 4px;                  /* how much the selected head rises */
+
+  /* Fonts. Change a family here to change every place that uses it. */
+  --font-body: "EB Garamond", Georgia, serif;    /* body text on every screen */
+  --font-heading: "EB Garamond", Georgia, serif; /* titles and the card heading */
+  --font-start: "Silkscreen", monospace;         /* the first screen only: the start button (pixel style) */
+  --font-city: "EB Garamond", Georgia, serif;    /* region and city names; set to Italianno to change them */
+
+  /* Sizes */
+  --size-body: 18px;
+  --size-city: 56px;       /* big city names */
+  --size-region: 28px;     /* region labels on the state picture */
+  --size-start: 20px;      /* the start button text */
+
+  color-scheme: light;
+  
+
+}
+
+/* ==========================================================
+   2. Base: rules that apply to the whole page
+   ========================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);  
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  line-height: 1.5;
+  /* Side gutter of at least 16px, and it respects phone safe areas. */
+  padding-block: 28px;
+  padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Keyboard focus: a clear ring that appears only for keyboard users. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Heading that moves focus to a new screen: no ring around the whole screen. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Hidden from the screen but still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Lets keyboard users jump past everything to the content. */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 14px;
+  border-radius: 6px;
+  z-index: 10;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+/* The hidden attribute must win over the layout rules below (e.g. grid). */
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================
+   3. Screens: only one is visible at a time (script.js shows the right one).
+   ========================================================== */
+.screen {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* Screen change: the new screen fades in and rises a little. script.js adds .is-entering. */
+.screen.is-entering {
+  animation: screen-in 320ms ease-out;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.back {
+  padding: 5px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+}
+
+/* ---------- Screen 1: start ---------- */
+.screen-start {
+  display: grid;
+  place-items: center;
+}
+
+/* The picture fits the window height, so the button and footer stay on screen.
+   240px leaves room for the page padding, the button and the footer. 0.869 is the picture's width/height. */
+.start-inner {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(460px, 100%, calc((100svh - 240px) * 0.869));
+}
+
+.start-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The picture is the frame; the message is laid on top of it, in the empty paper area. */
+.start-picture {
+  position: relative;
+  width: 100%;
+}
+
+/* A pixel-style line that says what the site is. 20px is 1.5 times the old 13px. */
+.start-message {
+  position: absolute;
+  top: 50%;                   /* vertically centered on the picture */
+  left: 3%;
+  width: 44%;
+  transform: translateY(-50%);
+  margin: 0;
+  text-align: left;
+  font-family: "Silkscreen", monospace;
+  font-size: 18px;            /* 18px keeps the text clear of the outline on its right */
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+
+/* Phones: the picture is too small for text on top, so the message sits under it. */
+@media (max-width: 560px) {
+  .start-message {
+    position: static;
+    width: auto;
+    margin: 16px 0 0;
+    font-size: 17px;
+    text-align: center;
+  }
+}
+
+/* A big pixel-style button: a thick navy outline and a hard shadow, like an arcade button. */
+.start-button {
+  padding: 16px 30px;
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  cursor: pointer;
+  font-family: var(--font-start);
+  font-size: var(--size-start);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.start-button:hover {
+  background: var(--accent);   /* the darker accent, so the light text passes 4.5:1 */
+  color: var(--paper);
+}
+
+.start-button:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* ---------- Screen 2: state with its regions ---------- */
+
+.state-question {
+  text-align: center;
+  font-size: 28px;
+  margin-bottom: 2px;
+  font-family: "Silkscreen", monospace;
+}
+
+.state-map {
+  position: relative;
+  width: min(560px, 100%);
+  margin: 0 auto 16px;
+  aspect-ratio: 869 / 1000;   /* the picture's own ratio */
+}
+
+.state-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.back {
+  display: block;        
+  margin: 0 auto 8px;       
+}
+
+/* A real button placed over each label. Its size comes from the text inside it. */
+.region {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.region-label {
+  font-family: var(--font-city);
+  font-size: var(--size-region);
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.region:hover .region-label {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* ---------- Screen 3: one city ---------- */
+.city-top {
+  margin-bottom: 16px;
+}
+
+.city-title {
+  font-family: var(--font-city);
+  font-size: var(--size-city);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.map-panel,
+.card-panel {
+  min-width: 0; /* lets content shrink instead of pushing the grid wider */
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.city-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.city-tabs button {
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.city-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The map keeps the 1400:900 ratio. Pins use percentages, so they stay put when it resizes. */
+.map {
+  position: relative;
+  aspect-ratio: 1400 / 900;
+  container-type: inline-size;     /* lets the map's text scale with the map (cqi units) */
+}
+
+/* Text printed on the map (for example the stadium's "M"). Sizes are in cqi:
+   1cqi = 1% of the map width, so 13 map units = 0.93cqi. Change the tokens here. */
+.map-mark {
+  position: absolute;
+  z-index: 2;                      /* above the place icons, like the M was on the printed map */
+  transform: translate(-50%, -50%);
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;            /* clicks go to the place buttons */
+}
+
+/* The printed map text (Figma labels). Size = --u (set in script.js) x 1cqi, never below 11px. */
+.map-label {
+  position: absolute;
+  z-index: 1;
+  white-space: nowrap;
+  font-family: var(--font-heading);
+  font-size: max(14px, calc(var(--u) * 1.4cqi));   /* 1.4x the Figma size, never below 14px */
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.map-label--navy {
+  color: #1f2c6e;
+}
+
+.map-label--sepia {
+  color: #4a3b28;
+}
+
+.map-label--italic {
+  font-style: italic;
+}
+
+/* Big city names sit in the top-left corner, starting at the anchor like a title. */
+.map-label--title {
+  transform: translate(0, -100%);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.map-mark--navy {
+  font-size: 1.4cqi;               /* about 20 map units: bigger than the Figma's 13 so it reads on screen */
+  color: #1f2c6e;
+}
+
+.map-mark--gold {
+  font-size: 0.9cqi;               /* about 13 map units (the Figma had 8) */
+  color: #6b4e0c;                  /* dark gold: 5.2:1 on the map paper (the bright gold was 1.35:1) */
+}
+
+.map-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* ---------- Places on the city map ----------
+   Each place is a button that holds its transparent drawing (an icon).
+   Its size and position come from script.js. Hover lifts the icon and adds a soft shadow. */
+.place {
+  position: absolute;
+  transform: translate(-50%, -50%);   /* the button is centered on the landmark */
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.place-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 180ms ease, filter 180ms ease;
+  pointer-events: none;               /* the button gets the clicks */
+}
+
+/* Hover (mouse) and keyboard focus: the icon rises and gets a soft shadow. */
+.place:hover .place-icon,
+.place:focus-visible .place-icon {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 8px 6px rgba(43, 58, 122, 0.35));
+}
+
+.place:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* Selected place: a warm shadow, so the choice is not shown by color alone. */
+.place[aria-pressed="true"] .place-icon {
+  filter: drop-shadow(0 6px 6px rgba(163, 61, 40, 0.45));
+}
+
+/* Phones have no hover, and fingers need a bigger target.
+   Use a navy pin instead of the outline. The clip-path is removed here. */
+@media (pointer: coarse) {
+  /* A pin standing on the landmark, like a push pin on a map.
+     The button (44px) is the touch target. The shadow is painted on the button's
+     own background, the needle is ::before, and the pin head is ::after raised above it. */
+  /* Phones: hide the drawing and use the pin instead. */
+  .place-icon {
+    display: none;
+  }
+
+  .place {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50%;
+    /* A soft oval shadow on the ground, at the landmark's position. */
+    background: radial-gradient(ellipse 9px 4px at 50% 50%, var(--pin-shadow), transparent 100%);
+  }
+
+  /* The needle: from the ground up to the pin head. */
+  .place::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(22px - var(--pin-needle-length));
+    width: var(--pin-needle-width);
+    height: var(--pin-needle-length);
+    transform: translateX(-50%);
+    background: var(--pin-head-color);
+    pointer-events: none;
+  }
+
+  /* The pin head: a ball above the needle. */
+  .place::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(22px - var(--pin-head-height) - var(--pin-head-size) / 2);
+    width: var(--pin-head-size);
+    height: var(--pin-head-size);
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--pin-head-highlight), var(--pin-head-color) 60%);
+    box-shadow: 0 3px 4px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+    transition: transform 150ms ease;
+  }
+
+  /* Selected: a red head that sits a little higher. */
+  .place[aria-pressed="true"]::after {
+    background: radial-gradient(circle at 35% 30%, var(--pin-selected-highlight), var(--pin-selected-color) 60%);
+    transform: translate(-50%, calc(-1 * var(--pin-lift)));
+  }
+
+  .place:hover,
+  .place:focus-visible {
+    background: radial-gradient(ellipse 9px 4px at 50% 50%, rgba(43, 58, 122, 0.5), transparent 100%);
+  }
+}
+
+/* ---------- The memory card ---------- */
+.card {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+/* Card layout: the drawing on the left, the title and text on the right.
+   The card is a grid with two columns. Only cards with a drawing get two columns. */
+.card.has-art {
+  display: flow-root;         /* the card grows to hold the floated drawing */
+}
+
+/* The drawing floats on the left. The text wraps around it, so the card stays short. */
+.card.has-art .card-art {
+  float: left;
+  width: 200px;
+  margin: 0 28px 12px 0;
+}
+
+/* The button goes below the drawing and the text, not beside them. */
+.card.has-art .visit {
+  clear: both;
+}
+
+.card.has-art .card-city {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.card.has-art .card-title {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.card.has-art .card-text {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+/* Phones are too narrow for two columns, so the drawing goes on top. */
+@media (max-width: 560px) {
+  .card.has-art {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card.has-art .card-art,
+  .card.has-art .card-city,
+  .card.has-art .card-title,
+  .card.has-art .card-text {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  /* Phones are too narrow to wrap text beside the drawing, so the drawing sits centered on top. */
+  .card.has-art .card-art {
+    float: none;
+    width: min(200px, 100%);
+    margin: 0 auto 16px;
+  }
+}
+
+/* The hand-drawn picture for the place. */
+.card-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+.card-city {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card-title {
+  font-size: 32px;
+  color: var(--ink);
+}
+
+.card-text {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+/* "I've been here": a brown button with a 3D edge, like a stamp. */
+.visit {
+  margin-top: 20px;
+}
+
+.visit-button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--brown);
+  color: var(--brown-text);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--brown-deep);   /* the edge that makes it look pressable */
+  transition: transform 80ms ease, box-shadow 80ms ease, background 150ms ease;
+}
+
+.visit-button:hover {
+  background: var(--brown-hover);
+}
+
+.visit-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--brown-deep);
+}
+
+/* Already visited: the button stays down, and it is disabled (set in script.js). */
+.visit-button.is-visited {
+  background: var(--brown-deep);
+  box-shadow: 0 1px 0 var(--brown-deep);
+  transform: translateY(3px);
+}
+
+.visit-count {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+
+/* ---------- Footer ---------- */
+.site-footer {
+  max-width: 1240px;
+  margin: 32px auto 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+/* ==========================================================
+   4. Respect the reader's motion setting
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
