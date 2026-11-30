@@ -251,6 +251,14 @@ button {
   font-family: "Silkscreen", monospace;
 }
 
+/* Short instruction under the title, so first-time visitors know to click a city. */
+.state-hint {
+  text-align: center;
+  margin: 0 0 16px;
+  font-size: 18px;
+  color: var(--ink-muted);
+}
+
 .state-map {
   position: relative;
   width: min(560px, 100%);
